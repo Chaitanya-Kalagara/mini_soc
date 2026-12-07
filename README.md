@@ -53,9 +53,9 @@ flowchart LR
 
 ## Testbench stimulus
 
-Clock period 10 ns.
+Clock period 10 time units (`always #5 clk = ~clk`; no `` `timescale `` is set, so Verilator uses its 1 ps default).
 
-| Time (ns) | Event |
+| Time | Event |
 |---|---|
 | 0 | `rst = 1`, `alu_sel = 0`, `mux_sel = 0` |
 | 10 | Reset released, counter starts |
@@ -76,8 +76,10 @@ chmod +x run.sh
 ./run.sh
 ```
 
-`run.sh` builds with `verilator --binary --timing --trace`, runs the simulation (which writes `dump.vcd`) and opens GTKWave.
+`run.sh` builds with `verilator --binary --timing --trace -Wall -Wno-fatal` (lint warnings are shown but do not stop the build), runs the simulation (which writes `dump.vcd`) and opens GTKWave.
 
 ## Waveform
 
-<!-- Add a GTKWave screenshot here, for example: ![waveform](waveform.png) -->
+![mini_soc simulation waveform](waveform.png)
+
+Plotted from `dump.vcd` produced by the Verilator 5.020 run. `count` increments on every rising clock edge after reset. With `mux_sel = 1`, `soc_out` follows `alu_out`: for example, at `count = 3` (a = 0, b = 3) with `alu_sel = 1`, the result is 0 − 3 = 1 (mod 4).
